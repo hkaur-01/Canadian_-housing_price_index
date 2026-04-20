@@ -1,0 +1,135 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Housing Data Portal{% endblock %}
+
+{% block content %}
+    <title>Upload Housing Data</title>
+    <style>
+        /* Main page styling */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background-color: #f4f7f6;
+            color: #333;
+        }
+        /* Main upload box */
+        .container {
+            max-width: 700px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Main heading */
+        h1 {
+            text-align: center;
+            color: #1f3c88;
+            margin-bottom: 10px;
+        }
+
+        /* Information text below heading */
+        p.info {
+            text-align: center;
+            color: #555;
+            margin-bottom: 25px;
+        }
+
+        /* Success message styling */
+        .success {
+            color: green;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        /* Error message styling */
+        .error {
+            color: #b00020;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        /* Upload button styling */
+        button.upload-btn {
+            background: #1f3c88;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        /* Upload button hover effect */
+        button.upload-btn:hover {
+            background: #162d66;
+        }
+
+        /* Bottom link container */
+        .link-box {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        /* Bottom link styling */
+        .link-box a {
+            text-decoration: none;
+            color: #1f3c88;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+<!-- Main upload section -->
+<div class="container">
+    <h1>Upload Canadian Housing CSV</h1>
+    <p class="info">Upload a CSV file with columns: Date, GEO, Category, VALUE</p>
+
+    <!-- Show success message after upload -->
+    {% if success %}
+        <p class="success">Data uploaded successfully.</p>
+    {% endif %}
+
+    <!-- Show error message if upload fails -->
+    {% if error_message %}
+        <p class="error">{{ error_message }}</p>
+    {% endif %}
+
+    <!-- CSV upload form -->
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="upload-btn">Upload and Process</button>
+    </form>
+
+    <!-- Link back to dashboard -->
+    <div class="link-box">
+        <a href="{% url 'home' %}">Go to Dashboard</a>
+    </div>
+</div>
+
+<script>
+    // function to open and close dropdown when initials button is clicked
+    function toggleDropdown() {
+        const dropdown = document.getElementById("profileDropdown");
+        if (dropdown.style.display === "block") {
+            dropdown.style.display = "none";
+        } else {
+            dropdown.style.display = "block";
+        }
+    }
+
+    // this closes the dropdown if user clicks anywhere outside the initials button
+    window.onclick = function(event) {
+        if (!event.target.matches('.initials-btn')) {
+            const dropdown = document.getElementById("profileDropdown");
+            if (dropdown && dropdown.style.display === "block") {
+                dropdown.style.display = "none";
+            }
+        }
+    }
+</script>
+{%endblock%}

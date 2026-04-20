@@ -1,0 +1,97 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Housing Data Portal{% endblock %}
+
+{% block content %}
+
+<style>
+    /* Main page styling for the full home page */
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        background-color: #f4f7f6;
+        color: #333;
+    }
+
+    .hero {
+        background: white;
+        padding: 60px 20px;
+        text-align: center;
+        border-bottom: 1px solid #ddd;
+    }
+
+    .container {
+        max-width: 1000px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+    }
+
+    .card {
+        background: white;
+        padding: 25px;
+        border-radius: 8px;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+    }
+
+    .card h3 {
+        color: #2c3e50;
+        margin-top: 0;
+        border-bottom: 2px solid #3498db;
+        padding-bottom: 10px;
+    }
+
+    .btn {
+        display: inline-block;
+        background: #3498db;
+        color: white;
+        padding: 12px 25px;
+        border-radius: 5px;
+        text-decoration: none;
+        margin-top: 20px;
+        transition: 0.3s;
+    }
+
+    .btn:hover {
+        background: #2980b9;
+    }
+</style>
+
+<!-- Hero section (UNCHANGED) -->
+<div class="hero">
+    <h1>Canadian Housing Price Index Dashboard</h1>
+    <p>Comprehensive analysis of market trends across Canada from 2020 to 2025.</p>
+    <a href="{% url 'charts' %}" class="btn">Explore Visualizations</a>
+</div>
+
+<!-- Main content section (UNCHANGED) -->
+<div class="container">
+    <div class="info-grid">
+
+        <div class="card">
+            <h3>📊 Dataset Scope</h3>
+            <p><strong>Country:</strong> Canada</p>
+            <p><strong>Coverage:</strong> {{ stats.city_count }} Major Cities & {{ stats.provinces|length }} Provinces</p>
+            <p><strong>Date Range:</strong> {{ stats.date_start }} to {{ stats.date_end }}</p>
+            <p><strong>Total Data Points:</strong> {{ stats.total_records }}</p>
+        </div>
+
+        <div class="card">
+            <h3>📈 Available Charts</h3>
+            <ul>
+                <li><strong>National Trend:</strong> Monthly price index line chart for all of Canada.</li>
+                <li><strong>Regional Comparison:</strong> Bar charts comparing latest provincial costs.</li>
+                <li><strong>City Head-to-Head:</strong> Toronto vs Vancouver comparison.</li>
+                <li><strong>Province/City:</strong> Compare up to four regions.</li>
+            </ul>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

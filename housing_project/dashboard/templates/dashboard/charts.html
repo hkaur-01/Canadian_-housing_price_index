@@ -1,0 +1,566 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Housing Data Portal{% endblock %}
+
+{% block content %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Navigation bar */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background-color: #f4f7f6;
+            color: #333;
+        }
+
+               /* Navigation Header */
+        nav {
+            background: #2c3e50;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+
+        /* Navigation links styling */
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-weight: 500;
+        }
+
+        /* Hover effect for navigation links */
+        nav a:hover {
+            color: #3498db;
+        }
+
+        /* Right side of navbar where links and user profile are shown */
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        /* Profile menu wrapper so dropdown stays attached to initials button */
+        .profile-menu {
+            position: relative;
+            display: inline-block;
+        }
+
+        /* Circular button used to show user initials after login */
+        .initials-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: none;
+            background: #3498db;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        /* Hover effect for initials button */
+        .initials-btn:hover {
+            background: #2980b9;
+        }
+
+        /* Dropdown box that appears when user clicks initials */
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 48px;
+            background: white;
+            min-width: 140px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+            border-radius: 8px;
+            overflow: hidden;
+            z-index: 1000;
+        }
+
+        /* Dropdown link styling */
+        .dropdown-content a {
+            display: block;
+            padding: 12px 16px;
+            color: #333;
+            text-decoration: none;
+            margin: 0;
+        }
+
+        /* Hover effect for dropdown link */
+        .dropdown-content a:hover {
+            background: #f4f7f6;
+            color: #1f3c88;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .header-card,
+        .chart-card {
+            background: white;
+            padding: 24px;
+            margin-bottom: 24px;
+            border-radius: 14px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        h1, h2 {
+            color: #1f3c88;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .subtext {
+            text-align: center;
+            color: #555;
+            margin-bottom: 18px;
+            line-height: 1.6;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .top-link {
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .top-link a {
+            color: #1f3c88;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .chart-wrap {
+            position: relative;
+            height: 380px;
+        }
+
+        .info-box {
+            text-align: center;
+            background: #eef3ff;
+            color: #1f3c88;
+            padding: 10px 14px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .filter-box {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            background: #eee;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .selection-panel {
+            width: 200px;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ccc;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+        }
+        .geo-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 4px;
+            cursor: pointer;
+        }
+
+        .geo-item input {
+            width: 16px;
+            height: 16px;
+            margin: 0;
+        }
+
+        .interactive-layout {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .interactive-chart-area {
+            flex: 1;
+            min-width: 300px;
+            height: 420px;
+        }
+
+        .date-range-box {
+            margin-top: 20px;
+        }
+
+        .date-range-box input,
+        .filter-box select {
+            padding: 8px 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            margin-top: 6px;
+        }
+
+        #selection_warning {
+            color: red;
+            font-weight: bold;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- navigation bar -->
+    <!-- coming from base.html -->
+
+    <div class="container">
+        <div class="header-card">
+            <h1>Canadian Housing Data Dashboard</h1>
+            <p class="subtext">Simple view of Canadian housing trends using uploaded CSV data.</p>
+            <div class="info-box">Category shown: {{ selected_category }}</div>
+            <div class="top-link">
+                <a href="{% url 'upload_csv' %}">Upload New CSV</a>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h2>Canada Housing Trend</h2>
+            <p class="subtext">Monthly index values for Canada from 2020 to 2025.</p>
+            <p class="subtext">
+                This chart shows monthly house price index values for Canada from January 2020 to December 2025.
+                Higher index values indicate higher housing price levels compared with the base period.
+            </p>
+            <div class="chart-wrap">
+                <canvas id="lineChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h2>Province Comparison</h2>
+            <p class="subtext">Latest available date: {{ latest_date }}</p>
+            <p class="subtext">
+                This chart compares provincial house price index values for the latest available date.
+                Higher index values indicate relatively stronger housing price levels among the provinces shown.
+            </p>
+            <div class="chart-wrap">
+                <canvas id="barChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h2>Toronto vs Vancouver</h2>
+            <p class="subtext">Trend comparison for two major cities.</p>
+            <p class="subtext">
+                This chart presents monthly house price index values for Toronto and Vancouver
+                from January 2020 to December 2025.
+                The index values are used to compare residential housing price trends over time
+                between the two census metropolitan areas.
+            </p>
+            <div class="chart-wrap">
+                <canvas id="compChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h2>Interactive Market Explorer</h2>
+            <p class="subtext">
+                Select up to four provinces or cities and compare their housing price index trends
+                over a custom date range.
+            </p>
+
+            <div class="filter-box">
+                <div>
+                    <strong>1. Select Type:</strong><br>
+                    <input type="radio" name="geo_type" value="province" checked onclick="toggleGeoList('province')"> Provinces
+                    <input type="radio" name="geo_type" value="city" onclick="toggleGeoList('city')"> Cities
+                </div>
+
+                <div>
+                    <strong>2. Chart Style:</strong><br>
+                    <select id="chartType" onchange="updateInteractiveChart()">
+                        <option value="line">Line Chart</option>
+                        <option value="bar">Bar Chart</option>
+                    </select>
+                </div>
+
+                <div id="selection_warning">
+                    Max 4 selections allowed!
+                </div>
+            </div>
+
+            <div class="interactive-layout">
+                <div class="selection-panel">
+                    <div id="province_checks">
+                        {% for p in province_list %}
+                           <label class="geo-item">
+                                <input type="checkbox" class="geo-check" value="{{ p }}" onchange="handleCheck(this)">
+                                     <span>{{ p }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+
+                    <div id="city_checks" style="display:none;">
+                        {% for c in city_list %}
+                            <label class="geo-item">
+                                <input type="checkbox" class="geo-check" value="{{ c }}" onchange="handleCheck(this)">
+                                    <span>{{ c }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="interactive-chart-area">
+                    <canvas id="interactiveChart"></canvas>
+                </div>
+            </div>
+
+            <div class="date-range-box">
+                <strong>3. Date Range:</strong><br><br>
+                <input type="date"
+                       id="startDate"
+                       min="{{ earliest_date|date:'Y-m-d' }}"
+                       max="{{ latest_date|date:'Y-m-d' }}"
+                       value="{{ earliest_date|date:'Y-m-d' }}"
+                       onchange="updateInteractiveChart()">
+
+                to
+
+                <input type="date"
+                       id="endDate"
+                       min="{{ earliest_date|date:'Y-m-d' }}"
+                       max="{{ latest_date|date:'Y-m-d' }}"
+                       value="{{ latest_date|date:'Y-m-d' }}"
+                       onchange="updateInteractiveChart()">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const lineLabels = JSON.parse('{{ line_labels|safe }}');
+        const lineValues = JSON.parse('{{ line_values|safe }}');
+
+        const barLabels = JSON.parse('{{ bar_labels|safe }}');
+        const barValues = JSON.parse('{{ bar_values|safe }}');
+
+        const compLabels = JSON.parse('{{ comp_labels|safe }}');
+        const torontoVals = JSON.parse('{{ toronto_vals|safe }}');
+        const vancouverVals = JSON.parse('{{ vancouver_vals|safe }}');
+
+        new Chart(document.getElementById('lineChart'), {
+            type: 'line',
+            data: {
+                labels: lineLabels,
+                datasets: [{
+                    label: 'Canada',
+                    data: lineValues,
+                    borderColor: '#2f80ed',
+                    backgroundColor: 'rgba(47, 128, 237, 0.12)',
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: true }
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            maxTicksLimit: 12
+                        }
+                    },
+                    y: {
+                        beginAtZero: false,
+                        title: {
+                            display: true,
+                            text: 'Index Value'
+                        }
+                    }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('barChart'), {
+            type: 'bar',
+            data: {
+                labels: barLabels,
+                datasets: [{
+                    label: 'Province Index',
+                    data: barValues,
+                    backgroundColor: '#f2994a'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: true }
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            autoSkip: false,
+                            maxRotation: 45,
+                            minRotation: 25
+                        }
+                    },
+                    y: {
+                        beginAtZero: false,
+                        title: {
+                            display: true,
+                            text: 'Index Value'
+                        }
+                    }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('compChart'), {
+            type: 'line',
+            data: {
+                labels: compLabels,
+                datasets: [
+                    {
+                        label: 'Toronto',
+                        data: torontoVals,
+                        borderColor: '#eb5757',
+                        fill: false,
+                        tension: 0.3,
+                        pointRadius: 3
+                    },
+                    {
+                        label: 'Vancouver',
+                        data: vancouverVals,
+                        borderColor: '#27ae60',
+                        fill: false,
+                        tension: 0.3,
+                        pointRadius: 3
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: true }
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            maxTicksLimit: 12
+                        }
+                    },
+                    y: {
+                        beginAtZero: false,
+                        title: {
+                            display: true,
+                            text: 'Index Value'
+                        }
+                    }
+                }
+            }
+        });
+
+        /* interactive chart data coming from Django */
+        const fullData = JSON.parse('{{ full_dataset|escapejs }}');
+        let interactiveChart = null;
+
+        function toggleGeoList(type) {
+            document.querySelectorAll('.geo-check').forEach(c => c.checked = false);
+
+            if (type === 'province') {
+                document.getElementById('province_checks').style.display = 'block';
+                document.getElementById('city_checks').style.display = 'none';
+            } else {
+                document.getElementById('province_checks').style.display = 'none';
+                document.getElementById('city_checks').style.display = 'block';
+            }
+
+            updateInteractiveChart();
+        }
+
+        function handleCheck(checkbox) {
+            const checked = document.querySelectorAll('.geo-check:checked');
+
+            if (checked.length > 4) {
+                checkbox.checked = false;
+                document.getElementById('selection_warning').style.display = 'block';
+
+                setTimeout(() => {
+                    document.getElementById('selection_warning').style.display = 'none';
+                }, 2000);
+            } else {
+                updateInteractiveChart();
+            }
+        }
+
+        function updateInteractiveChart() {
+            const selectedGeos = Array.from(document.querySelectorAll('.geo-check:checked')).map(cb => cb.value);
+            const type = document.getElementById('chartType').value;
+            const start = document.getElementById('startDate').value;
+            const end = document.getElementById('endDate').value;
+            const ctx = document.getElementById('interactiveChart').getContext('2d');
+
+            if (interactiveChart) {
+                interactiveChart.destroy();
+            }
+
+            const colors = ['#3498db', '#e74c3c', '#2ecc71', '#f1c40f'];
+
+            const datasets = selectedGeos.map((geo, index) => {
+                const filteredPoints = (fullData[geo] || []).filter(point => {
+                    return point.x >= start && point.x <= end;
+                });
+
+                return {
+                    label: geo,
+                    data: filteredPoints,
+                    borderColor: colors[index],
+                    backgroundColor: colors[index] + '44',
+                    fill: type === 'bar',
+                    tension: 0.1
+                };
+            });
+
+            interactiveChart = new Chart(ctx, {
+                type: type,
+                data: {
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    parsing: false,
+                    scales: {
+                        x: {
+                            type: 'category',
+                            title: {
+                                display: true,
+                                text: 'Date'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Price Index'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        updateInteractiveChart();
+
+    </script>
+{%endblock%}
